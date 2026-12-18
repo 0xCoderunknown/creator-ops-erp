@@ -1,6 +1,6 @@
 # 🗺️ SYSTEM_MAP.md — AI Machine Index & Navigation Guide
 
-> **Target Audience:** Autonomous AI coding agents maintaining DreamFluenzer ERP.  
+> **Target Audience:** Autonomous AI coding agents maintaining CreatorOps ERP.  
 > **Purpose:** Route common maintenance tasks to their owning modules, targeted tests, and verification command.
 
 ---
@@ -53,7 +53,7 @@
 
 | Provider | File Path | Injected Model & Scope |
 | :--- | :--- | :--- |
-| `ProjectProvider` | [`lib/providers/project_provider.dart`](lib/providers/project_provider.dart) | Streams active `projects` & lazy-loads archive. Enforces chunked atomic cascading delete. |
+| `ProjectProvider` | [`lib/providers/project_provider.dart`](lib/providers/project_provider.dart) | Streams `Active` + `Completed` `projects` & lazy-loads `Dropped`/`Archived`. Enforces audit-logged updates & chunked cascading deletes. |
 | `CampaignProvider` | [`lib/providers/campaign_provider.dart`](lib/providers/campaign_provider.dart) | Streams `campaigns` (`collectionGroup`), manages creator roster & inventory allocation. |
 | `CreatorProvider` | [`lib/providers/creator_provider.dart`](lib/providers/creator_provider.dart) | Streams & filters `creators` by category, status, and pricing. |
 | `ClientProvider` | [`lib/providers/client_provider.dart`](lib/providers/client_provider.dart) | Streams & searches `clients`, guards deletion against existing projects. |
@@ -66,7 +66,7 @@
 
 Prefer these existing domain barrels where they cover the component. Do not assume every domain has a single `*_widgets.dart` barrel:
 
-- **Project:** `project_widgets.dart` and `campaign_widgets.dart` contain the project and campaign UI; `project_dialogs.dart` exports project dialogs.
+- **Project:** `project_widgets.dart` and `campaign_widgets.dart` contain the project and campaign UI; `project_dialogs.dart` exports project dialogs (`EditProjectDialog`, `ProjectCreationWizard`, `AddCampaignDialog`, `AssigncreatorDialog`).
 - **Creator:** `creator_dialogs.dart` exports creator forms and profile dialogs. There is no `creator_widgets.dart`.
 - **Client:** `client_widgets.dart` contains client tables and components; `client_dialogs.dart` exports client dialogs.
 - **Lead:** `lead_widgets.dart` contains lead components; `lead_dialogs.dart` exports lead dialogs.

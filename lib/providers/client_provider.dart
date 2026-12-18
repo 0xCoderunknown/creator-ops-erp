@@ -7,10 +7,11 @@ import '../models/client_model.dart';
 import '../services/firestore_service.dart';
 
 class ClientProvider extends ChangeNotifier {
-  final FirestoreService _service = FirestoreService();
+  final FirestoreService _service;
 
   List<Client> _clients = [];
   StreamSubscription? _subscription;
+  bool _streamActive = false;
 
   // ─── STATE MANAGEMENT ───
   bool _isLoading = true;
@@ -22,11 +23,35 @@ class ClientProvider extends ChangeNotifier {
 
   String? get error => _error;
 
-  ClientProvider() {
+  ClientProvider({FirestoreService? service, bool autoStart = true})
+    : _service = service ?? FirestoreService() {
+    if (autoStart) {
+      syncAuth(true);
+    }
+  }
+
+  void syncAuth(bool enabled) {
+    if (!enabled || !_service.isAvailable) {
+      if (_streamActive || _clients.isNotEmpty) {
+        _subscription?.cancel();
+        _subscription = null;
+        _streamActive = false;
+        _clients = [];
+        _isLoading = false;
+        _error = null;
+        notifyListeners();
+      } else if (_isLoading) {
+        _isLoading = false;
+        notifyListeners();
+      }
+      return;
+    }
+    if (_streamActive) return;
     _initClientStream();
   }
 
   void _initClientStream() {
+    _streamActive = true;
     _isLoading = true;
     _subscription = _service
         .streamCollection(
@@ -59,9 +84,12 @@ class ClientProvider extends ChangeNotifier {
 
   Future<void> addClient(Client client) async {
     try {
+      final finalClient = client.id.isEmpty
+          ? client.copyWith(id: _service.generateId(CloudPaths.clients))
+          : client;
       await _service.setData(
-        path: '${CloudPaths.clients}/${client.id}',
-        data: client.toMap(),
+        path: '${CloudPaths.clients}/${finalClient.id}',
+        data: finalClient.toMap(),
       );
     } catch (e) {
       _handleError("Add Client Failed", e);

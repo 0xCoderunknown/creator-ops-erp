@@ -50,6 +50,9 @@ class AddEditCreatorDialogState extends State<AddEditCreatorDialog> {
     _selectedType = c?.type ?? CreatorType.influencer;
     _selectedCategory = c?.primaryCategory ?? PrimaryCategory.generalUgc;
     _selectedStatus = c?.status ?? CreatorStatus.trial;
+    if (c?.busyFrom != null && c?.busyTo != null) {
+      _busyRange = DateTimeRange(start: c!.busyFrom!, end: c.busyTo!);
+    }
   }
 
   @override
@@ -394,53 +397,63 @@ class AddEditCreatorDialogState extends State<AddEditCreatorDialog> {
           child: const Text('Cancel'),
         ),
         const SizedBox(width: 16),
-        Navigator(
-          onGenerateRoute: (_) => MaterialPageRoute(
-            builder: (ctx) => ElevatedButton(
-              onPressed: () {
-                if (!_formKey.currentState!.validate()) return;
+        ElevatedButton(
+          onPressed: () async {
+            if (!_formKey.currentState!.validate()) return;
 
-                final newCreator = Creator(
-                  id: isNew ? '' : widget.creator!.id,
-                  fullName: _nameCtrl.text.trim(),
-                  handle: _handleCtrl.text.trim().replaceAll('@', ''),
-                  phoneNumber: _phoneCtrl.text.replaceAll(RegExp(r'\s+'), ''),
-                  status: _selectedStatus,
-                  type: _selectedType,
+            final existing = widget.creator;
+            final newCreator = Creator(
+              id: isNew ? '' : existing!.id,
+              fullName: _nameCtrl.text.trim(),
+              handle: _handleCtrl.text.trim().replaceAll('@', ''),
+              phoneNumber: _phoneCtrl.text.replaceAll(RegExp(r'\s+'), ''),
+              status: _selectedStatus,
+              type: _selectedType,
+              primaryCategory: _selectedType == CreatorType.influencer
+                  ? (_selectedCategory == PrimaryCategory.generalUgc
+                        ? PrimaryCategory.clothing
+                        : _selectedCategory)
+                  : PrimaryCategory.generalUgc,
+              secondaryNiche: _selectedType == CreatorType.influencer
+                  ? _secondaryNicheCtrl.text.trim()
+                  : '',
+              baseRate: (double.tryParse(_rateCtrl.text) ?? 0.0).abs(),
+              followerCount: _selectedType == CreatorType.influencer
+                  ? (int.tryParse(_followerCtrl.text) ?? 0).abs()
+                  : 0,
+              upiId: _upiCtrl.text.trim(),
+              location: _locCtrl.text.trim(),
+              notes: _notesCtrl.text.trim(),
+              rating: existing?.rating ?? 5.0,
+              strikeLevel: existing?.strikeLevel ?? 0,
+              busyFrom: _busyRange?.start,
+              busyTo: _busyRange?.end,
+              trialStartedAt: existing?.trialStartedAt,
+              trainingStartedAt: existing?.trainingStartedAt,
+              totalSaves: existing?.totalSaves ?? 0,
+              totalSends: existing?.totalSends ?? 0,
+              averageCompletionRate: existing?.averageCompletionRate ?? 0.0,
+            );
 
-                  primaryCategory: _selectedType == CreatorType.influencer
-                      ? (_selectedCategory == PrimaryCategory.generalUgc
-                            ? PrimaryCategory.clothing
-                            : _selectedCategory)
-                      : PrimaryCategory.generalUgc,
-
-                  secondaryNiche: _selectedType == CreatorType.influencer
-                      ? _secondaryNicheCtrl.text.trim()
-                      : '',
-                  baseRate: (double.tryParse(_rateCtrl.text) ?? 0.0).abs(),
-                  followerCount: _selectedType == CreatorType.influencer
-                      ? (int.tryParse(_followerCtrl.text) ?? 0).abs()
-                      : 0,
-                  upiId: _upiCtrl.text.trim(),
-                  location: _locCtrl.text.trim(),
-                  notes: _notesCtrl.text.trim(),
-                  rating: widget.creator?.rating ?? 5.0,
-                  strikeLevel: widget.creator?.strikeLevel ?? 0,
-                  busyFrom: _busyRange?.start,
-                  busyTo: _busyRange?.end,
-                );
-
-                final provider = context.read<CreatorProvider>();
-                if (isNew) {
-                  provider.addCreator(newCreator);
-                } else {
-                  provider.updateCreator(newCreator);
-                }
-                Navigator.pop(context);
-              },
-              child: Text(isNew ? 'Create Profile' : 'Save Changes'),
-            ),
-          ),
+            final provider = context.read<CreatorProvider>();
+            try {
+              if (isNew) {
+                await provider.addCreator(newCreator);
+              } else {
+                await provider.updateCreator(newCreator);
+              }
+              if (mounted) Navigator.pop(context);
+            } catch (e) {
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Failed to save creator: $e'),
+                  backgroundColor: AppTheme.error,
+                ),
+              );
+            }
+          },
+          child: Text(isNew ? 'Create Profile' : 'Save Changes'),
         ),
       ],
     );

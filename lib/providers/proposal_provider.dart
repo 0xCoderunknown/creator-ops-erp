@@ -8,10 +8,11 @@ import '../models/proposal_model.dart';
 import '../services/firestore_service.dart';
 
 class ProposalProvider extends ChangeNotifier {
-  final FirestoreService _service = FirestoreService();
+  final FirestoreService _service;
 
   List<Proposal> _proposals = [];
   StreamSubscription? _subscription;
+  bool _streamActive = false;
 
   bool _isLoading = true;
   String? _error;
@@ -22,11 +23,36 @@ class ProposalProvider extends ChangeNotifier {
 
   String? get error => _error;
 
-  ProposalProvider() {
+  ProposalProvider({FirestoreService? service, bool autoStart = true})
+    : _service = service ?? FirestoreService() {
+    if (autoStart) {
+      syncAuth(true);
+    }
+  }
+
+  void syncAuth(bool enabled) {
+    if (!enabled || !_service.isAvailable) {
+      if (_streamActive || _proposals.isNotEmpty) {
+        _subscription?.cancel();
+        _subscription = null;
+        _streamActive = false;
+        _proposals = [];
+        _isLoading = false;
+        _error = null;
+        notifyListeners();
+      } else if (_isLoading) {
+        _isLoading = false;
+        notifyListeners();
+      }
+      return;
+    }
+    if (_streamActive) return;
     _initProposalStream();
   }
 
   void _initProposalStream() {
+    _streamActive = true;
+    _isLoading = true;
     _subscription = _service
         .streamCollection(
           path: CloudPaths.proposals,

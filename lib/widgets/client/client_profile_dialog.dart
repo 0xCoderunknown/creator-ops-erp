@@ -28,10 +28,18 @@ class ClientProfileDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final fmt = AppFormatters.inrCurrency;
     final projectProv = context.watch<ProjectProvider>();
+    if (!projectProv.archivedLoaded) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) {
+          context.read<ProjectProvider>().loadArchivedProjects();
+        }
+      });
+    }
 
-    final clientProjects = projectProv.projects
-        .where((p) => p.clientId == client.id)
-        .toList();
+    final clientProjects = [
+      ...projectProv.projects,
+      ...projectProv.archivedProjects,
+    ].where((p) => p.clientId == client.id).toList();
     final active = clientProjects
         .where((p) => p.status == ProjectStatus.active)
         .toList();
@@ -39,6 +47,7 @@ class ClientProfileDialog extends StatelessWidget {
         .where(
           (p) => [
             ProjectStatus.completed,
+            ProjectStatus.archived,
             ProjectStatus.dropped,
           ].contains(p.status),
         )
@@ -66,65 +75,65 @@ class ClientProfileDialog extends StatelessWidget {
               const SizedBox(height: 24),
               _buildKpiBar(active, past, ltv, fmt),
               const SizedBox(height: 24),
-              // 🚀 UNIFIED HORIZONTAL 1x4 CLIENT METADATA SHEET
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 20,
+                  horizontal: 20,
+                  vertical: 16,
                 ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF9FAFB),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.grey.shade200),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: _buildGridMetaTile(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final tiles = [
+                      _buildGridMetaTile(
                         Icons.person_outline_rounded,
                         'Contact Person',
                         client.contactName.isEmpty ? 'N/A' : client.contactName,
                       ),
-                    ),
-                    Container(
-                      width: 1,
-                      height: 32,
-                      color: Colors.grey.shade200,
-                    ),
-                    Expanded(
-                      child: _buildGridMetaTile(
+                      _buildGridMetaTile(
                         Icons.phone_android_rounded,
                         'Phone Number',
                         client.contactPhone,
                       ),
-                    ),
-                    Container(
-                      width: 1,
-                      height: 32,
-                      color: Colors.grey.shade200,
-                    ),
-                    Expanded(
-                      child: _buildGridMetaTile(
+                      _buildGridMetaTile(
                         Icons.alternate_email_rounded,
                         'Email Address',
                         client.email.isEmpty ? 'N/A' : client.email,
                       ),
-                    ),
-                    Container(
-                      width: 1,
-                      height: 32,
-                      color: Colors.grey.shade200,
-                    ),
-                    Expanded(
-                      child: _buildGridMetaTile(
+                      _buildGridMetaTile(
                         Icons.location_city_rounded,
                         'Location',
                         client.location.isEmpty ? 'N/A' : client.location,
                       ),
-                    ),
-                  ],
+                    ];
+                    if (constraints.maxWidth >= 650) {
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          for (var i = 0; i < tiles.length; i++) ...[
+                            Expanded(child: tiles[i]),
+                            if (i < tiles.length - 1)
+                              Container(
+                                width: 1,
+                                height: 32,
+                                color: Colors.grey.shade200,
+                              ),
+                          ],
+                        ],
+                      );
+                    }
+                    return Wrap(
+                      spacing: 16,
+                      runSpacing: 12,
+                      children: tiles
+                          .map((t) => SizedBox(width: 220, child: t))
+                          .toList(),
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: 32),
@@ -328,7 +337,7 @@ class ClientProfileDialog extends StatelessWidget {
   }
 
   Future<void> _confirmDelete(BuildContext context) async {
-    final confirmed = await showDreamConfirm(
+    final confirmed = await showAppConfirm(
       context,
       title: 'Delete Client?',
       body: 'Permanently remove ${client.businessName}?',

@@ -1,4 +1,3 @@
-﻿import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -305,9 +304,7 @@ class _AddClientDialogState extends State<AddClientDialog> {
     setState(() => _saving = true);
 
     final isNew = widget.clientToEdit == null;
-    final finalId = isNew
-        ? FirebaseFirestore.instance.collection('clients').doc().id
-        : widget.clientToEdit!.id;
+    final finalId = isNew ? '' : widget.clientToEdit!.id;
 
     final client = Client(
       id: finalId,

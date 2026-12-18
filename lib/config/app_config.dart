@@ -29,9 +29,9 @@ class AppConfig {
     apiKey: 'AIzaSyDEMO_PLACEHOLDER_KEY_DO_NOT_USE',
     appId: '1:000000000000:web:0000000000000000000000',
     messagingSenderId: '000000000000',
-    projectId: 'demo-dreamfluenzer',
-    authDomain: 'demo-dreamfluenzer.firebaseapp.com',
-    storageBucket: 'demo-dreamfluenzer.appspot.com',
+    projectId: 'demo-creator-ops',
+    authDomain: 'demo-creator-ops.firebaseapp.com',
+    storageBucket: 'demo-creator-ops.appspot.com',
   );
 
   /// Loads configuration asynchronously during application bootstrap.

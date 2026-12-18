@@ -82,7 +82,7 @@ class CreatorCard extends StatelessWidget {
                   Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      DreamStatusChip(label: creator.type.value),
+                      AppStatusChip(label: creator.type.value),
                       const SizedBox(height: 6),
                       Text(
                         creator.type == CreatorType.influencer

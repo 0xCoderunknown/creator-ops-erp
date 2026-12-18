@@ -79,7 +79,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
   }
 
   Widget _buildHeader() {
-    return DreamPageHeader(
+    return AppPageHeader(
       title: 'Invoices & Billing',
       subtitle: '${_showPaid ? 'Paid' : 'Pending'} accounts overview.',
       searchHint: 'Search projects or clients...',

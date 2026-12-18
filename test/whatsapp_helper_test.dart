@@ -1,6 +1,6 @@
-import 'package:dreamfluenzer_erp/domain/app_enums.dart';
-import 'package:dreamfluenzer_erp/models/proposal_model.dart';
-import 'package:dreamfluenzer_erp/utils/whatsapp_helper.dart';
+import 'package:creator_ops_erp/domain/app_enums.dart';
+import 'package:creator_ops_erp/models/proposal_model.dart';
+import 'package:creator_ops_erp/utils/whatsapp_helper.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures/mock_factory.dart';

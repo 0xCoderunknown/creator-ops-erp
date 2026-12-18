@@ -12,6 +12,7 @@ import '../../providers/campaign_provider.dart';
 import '../../providers/project_provider.dart';
 import '../../theme/app_theme.dart';
 import '../common/ui_kit.dart';
+import 'edit_project_dialog.dart';
 
 // ===========================================================================
 // PROJECTS TABLE
@@ -37,23 +38,37 @@ class ProjectTable extends StatelessWidget {
         border: Border.all(color: Colors.grey.shade200),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          const ProjectTableHeader(),
-          Expanded(
-            child: ListView.separated(
-              itemCount: projects.length,
-              separatorBuilder: (_, _) =>
-                  Divider(height: 1, color: Colors.grey.shade100),
-              itemBuilder: (_, i) {
-                final p = projects[i];
-                final clientName =
-                    clientMap[p.clientId]?.businessName ?? 'Unknown Client';
-                return ProjectRow(project: p, clientName: clientName);
-              },
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final tableWidth = constraints.maxWidth < 960
+              ? 960.0
+              : constraints.maxWidth;
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(
+              width: tableWidth,
+              child: Column(
+                children: [
+                  const ProjectTableHeader(),
+                  Expanded(
+                    child: ListView.separated(
+                      itemCount: projects.length,
+                      separatorBuilder: (_, _) =>
+                          Divider(height: 1, color: Colors.grey.shade100),
+                      itemBuilder: (_, i) {
+                        final p = projects[i];
+                        final clientName =
+                            clientMap[p.clientId]?.businessName ??
+                            'Unknown Client';
+                        return ProjectRow(project: p, clientName: clientName);
+                      },
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -85,7 +100,7 @@ class ProjectTableHeader extends StatelessWidget {
           Expanded(flex: 2, child: Text('EFFECTIVE BUDGET', style: s)),
           Expanded(flex: 2, child: Text('ADVANCE PAYMENT', style: s)),
           Expanded(flex: 2, child: Text('TARGET DEADLINE', style: s)),
-          SizedBox(width: 80),
+          SizedBox(width: 96),
         ],
       ),
     );
@@ -161,14 +176,14 @@ class _ProjectRowState extends State<ProjectRow> {
                 flex: 2,
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: DreamStatusChip(label: p.dealType.value),
+                  child: AppStatusChip(label: p.dealType.value),
                 ),
               ),
               Expanded(
                 flex: 2,
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: DreamStatusChip(label: p.status.value),
+                  child: AppStatusChip(label: p.status.value),
                 ),
               ),
               _ProjectTableCell(
@@ -191,7 +206,7 @@ class _ProjectRowState extends State<ProjectRow> {
                     ? Colors.grey.shade300
                     : Colors.grey.shade700,
                 bottomWidget: p.isPaymentPending
-                    ? const DreamMiniBadge(
+                    ? const AppMiniBadge(
                         label: 'PAYMENT PENDING',
                         color: Colors.orange,
                       )
@@ -205,7 +220,7 @@ class _ProjectRowState extends State<ProjectRow> {
                     ? Colors.red.shade600
                     : Colors.grey.shade600,
                 bottomWidget: p.isOverdue
-                    ? const DreamMiniBadge(label: 'OVERDUE', color: Colors.red)
+                    ? const AppMiniBadge(label: 'OVERDUE', color: Colors.red)
                     : null,
               ),
               _buildActions(context, p),
@@ -218,12 +233,34 @@ class _ProjectRowState extends State<ProjectRow> {
 
   Widget _buildActions(BuildContext context, Project p) {
     return SizedBox(
-      width: 80,
+      width: 96,
       child: Opacity(
         opacity: _hovered ? 1.0 : 0.0,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
+            IconButton(
+              icon: const Icon(
+                Icons.edit_outlined,
+                color: AppTheme.primaryPurple,
+                size: 18,
+              ),
+              tooltip: 'Edit Project / Payment',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+              onPressed: () {
+                final campaigns = context
+                    .read<CampaignProvider>()
+                    .campaignsForProject(p.id);
+                showDialog(
+                  context: context,
+                  barrierDismissible: false,
+                  builder: (_) =>
+                      EditProjectDialog(project: p, campaigns: campaigns),
+                );
+              },
+            ),
+            const SizedBox(width: 8),
             IconButton(
               icon: const Icon(
                 Icons.history_rounded,
@@ -239,7 +276,7 @@ class _ProjectRowState extends State<ProjectRow> {
                     .fetchProjectExecutionLogs(p.id);
                 showDialog(
                   context: context,
-                  builder: (diagContext) => DreamAuditLogDialog(
+                  builder: (diagContext) => AppAuditLogDialog(
                     title: p.projectName,
                     fetchLogs: logsFuture,
                   ),
@@ -269,7 +306,7 @@ class _ProjectRowState extends State<ProjectRow> {
     final campaignProv = context.read<CampaignProvider>();
     final campaignsCount = campaignProv.campaignsForProject(p.id).length;
 
-    showDreamConfirm(
+    showAppConfirm(
       context,
       title: 'Permanently Delete Project?',
       body: campaignsCount > 0

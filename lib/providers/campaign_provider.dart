@@ -9,12 +9,13 @@ import '../services/audit_logger_service.dart';
 import '../services/firestore_service.dart';
 
 class CampaignProvider extends ChangeNotifier {
-  final FirestoreService _service = FirestoreService();
+  final FirestoreService _service;
 
   List<Campaign> _campaigns = [];
   List<Campaign> _unmodifiableCampaigns = const [];
   Map<String, List<Campaign>> _campaignsByProject = const {};
   StreamSubscription? _campaignSub;
+  bool _streamActive = false;
   String? _activeProjectId;
 
   bool _isLoading = true;
@@ -28,7 +29,32 @@ class CampaignProvider extends ChangeNotifier {
 
   String? get activeProjectId => _activeProjectId;
 
-  CampaignProvider() {
+  CampaignProvider({FirestoreService? service, bool autoStart = true})
+    : _service = service ?? FirestoreService() {
+    if (autoStart) {
+      syncAuth(true);
+    }
+  }
+
+  void syncAuth(bool enabled) {
+    if (!enabled || !_service.isAvailable) {
+      if (_streamActive || _campaigns.isNotEmpty) {
+        _campaignSub?.cancel();
+        _campaignSub = null;
+        _streamActive = false;
+        _campaigns = [];
+        _unmodifiableCampaigns = const [];
+        _campaignsByProject = const {};
+        _isLoading = false;
+        _error = null;
+        notifyListeners();
+      } else if (_isLoading) {
+        _isLoading = false;
+        notifyListeners();
+      }
+      return;
+    }
+    if (_streamActive) return;
     _initCampaignStream();
   }
 
@@ -36,6 +62,7 @@ class CampaignProvider extends ChangeNotifier {
   /// Streams all campaigns across all projects via collectionGroup so that
   /// Dashboard, Financial Ledger, and Invoices reflect the entire agency.
   void _initCampaignStream() {
+    _streamActive = true;
     _isLoading = true;
     _error = null;
 

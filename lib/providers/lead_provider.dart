@@ -8,10 +8,11 @@ import '../models/lead_model.dart';
 import '../services/firestore_service.dart';
 
 class LeadProvider extends ChangeNotifier {
-  final FirestoreService _service = FirestoreService();
+  final FirestoreService _service;
 
   List<Lead> _leads = [];
   StreamSubscription? _subscription;
+  bool _streamActive = false;
 
   bool _isLoading = true;
   String? _error;
@@ -22,11 +23,36 @@ class LeadProvider extends ChangeNotifier {
 
   String? get error => _error;
 
-  LeadProvider() {
+  LeadProvider({FirestoreService? service, bool autoStart = true})
+    : _service = service ?? FirestoreService() {
+    if (autoStart) {
+      syncAuth(true);
+    }
+  }
+
+  void syncAuth(bool enabled) {
+    if (!enabled || !_service.isAvailable) {
+      if (_streamActive || _leads.isNotEmpty) {
+        _subscription?.cancel();
+        _subscription = null;
+        _streamActive = false;
+        _leads = [];
+        _isLoading = false;
+        _error = null;
+        notifyListeners();
+      } else if (_isLoading) {
+        _isLoading = false;
+        notifyListeners();
+      }
+      return;
+    }
+    if (_streamActive) return;
     _initLeadStream();
   }
 
   void _initLeadStream() {
+    _streamActive = true;
+    _isLoading = true;
     // ─── TITANIUM REFACTOR: Using Service Stream ───
     _subscription = _service
         .streamCollection(

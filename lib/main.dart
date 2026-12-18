@@ -1,11 +1,10 @@
-﻿import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'config/agency_config.dart';
 import 'config/app_config.dart';
 import 'engines/dashboard_auditor.dart';
-import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
 import 'providers/campaign_provider.dart';
 import 'providers/client_provider.dart';
@@ -23,14 +22,22 @@ Future<void> main() async {
   // Load dual-tier configuration (private local config with demo fallback)
   await AppConfig.load();
 
-  try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-  } catch (e) {
+  final fbOptions = AppConfig.firebaseOptions;
+  final hasRealFirebaseConfig =
+      !fbOptions.apiKey.contains('DEMO') && fbOptions.apiKey != 'YOUR_API_KEY';
+
+  if (hasRealFirebaseConfig) {
+    try {
+      await Firebase.initializeApp(options: fbOptions);
+    } catch (e) {
+      debugPrint(
+        '⚠️ Firebase init note: $e\n'
+        'App is operating in ${AppConfig.isDemoMode ? "DEMO" : "LOCAL"} mode.',
+      );
+    }
+  } else {
     debugPrint(
-      '⚠️ Firebase init note: $e\n'
-      'App is operating in ${AppConfig.isDemoMode ? "DEMO" : "LOCAL"} mode.',
+      'ℹ️ Placeholder Firebase config detected. Running in offline DEMO mode.',
     );
   }
 
@@ -42,12 +49,48 @@ Future<void> main() async {
       providers: [
         // ─── AUTHENTICATION PROVIDER INJECTION ───
         ChangeNotifierProvider.value(value: authProvider),
-        ChangeNotifierProvider(create: (_) => CampaignProvider(), lazy: false),
-        ChangeNotifierProvider(create: (_) => CreatorProvider(), lazy: false),
-        ChangeNotifierProvider(create: (_) => ClientProvider(), lazy: false),
-        ChangeNotifierProvider(create: (_) => ProjectProvider(), lazy: false),
-        ChangeNotifierProvider(create: (_) => LeadProvider(), lazy: false),
-        ChangeNotifierProvider(create: (_) => ProposalProvider(), lazy: false),
+        ChangeNotifierProxyProvider<AppAuthProvider, CampaignProvider>(
+          create: (_) => CampaignProvider(autoStart: false),
+          lazy: false,
+          update: (_, auth, prov) =>
+              prov!
+                ..syncAuth(!AgencyConfig.loginRequired || auth.isAuthenticated),
+        ),
+        ChangeNotifierProxyProvider<AppAuthProvider, CreatorProvider>(
+          create: (_) => CreatorProvider(autoStart: false),
+          lazy: false,
+          update: (_, auth, prov) =>
+              prov!
+                ..syncAuth(!AgencyConfig.loginRequired || auth.isAuthenticated),
+        ),
+        ChangeNotifierProxyProvider<AppAuthProvider, ClientProvider>(
+          create: (_) => ClientProvider(autoStart: false),
+          lazy: false,
+          update: (_, auth, prov) =>
+              prov!
+                ..syncAuth(!AgencyConfig.loginRequired || auth.isAuthenticated),
+        ),
+        ChangeNotifierProxyProvider<AppAuthProvider, ProjectProvider>(
+          create: (_) => ProjectProvider(autoStart: false),
+          lazy: false,
+          update: (_, auth, prov) =>
+              prov!
+                ..syncAuth(!AgencyConfig.loginRequired || auth.isAuthenticated),
+        ),
+        ChangeNotifierProxyProvider<AppAuthProvider, LeadProvider>(
+          create: (_) => LeadProvider(autoStart: false),
+          lazy: false,
+          update: (_, auth, prov) =>
+              prov!
+                ..syncAuth(!AgencyConfig.loginRequired || auth.isAuthenticated),
+        ),
+        ChangeNotifierProxyProvider<AppAuthProvider, ProposalProvider>(
+          create: (_) => ProposalProvider(autoStart: false),
+          lazy: false,
+          update: (_, auth, prov) =>
+              prov!
+                ..syncAuth(!AgencyConfig.loginRequired || auth.isAuthenticated),
+        ),
 
         // ─── CACHED DASHBOARD PROVIDER ───
         ChangeNotifierProxyProvider3<
@@ -58,7 +101,6 @@ Future<void> main() async {
         >(
           create: (_) => DashboardProvider(),
           update: (context, projProv, campProv, creatProv, dashProv) {
-            // Natively utilizes your existing internal caching guard safely
             return dashProv!..updateData(
               projects: projProv.projects,
               campaigns: campProv.campaigns,
@@ -68,20 +110,19 @@ Future<void> main() async {
         ),
 
         // ─── READ-ONLY DASHBOARD AUDITOR EXTENSION ───
-        // Allows down-tree UI components to listen directly to DashboardAuditor changes
         ProxyProvider<DashboardProvider, DashboardAuditor?>(
           update: (context, dashProv, previousAuditor) => dashProv.auditor,
         ),
       ],
-      child: DreamFluenzerApp(authProvider: authProvider),
+      child: CreatorOpsApp(authProvider: authProvider),
     ),
   );
 }
 
-class DreamFluenzerApp extends StatelessWidget {
+class CreatorOpsApp extends StatelessWidget {
   final AppAuthProvider authProvider;
 
-  const DreamFluenzerApp({super.key, required this.authProvider});
+  const CreatorOpsApp({super.key, required this.authProvider});
 
   @override
   Widget build(BuildContext context) {

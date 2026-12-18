@@ -1,0 +1,50 @@
+rules_version = '2';
+
+// Starter Cloud Firestore security rules for CreatorOps ERP.
+// Requires Firebase Authentication for all reads and writes.
+// For multi-tenant or role-restricted deployments, tighten `isSignedIn()`
+// with custom claims or an `admins/{request.auth.uid}` allowlist.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    match /clients/{clientId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /creators/{creatorId} {
+      allow read, write: if isSignedIn();
+
+      match /history/{logId} {
+        allow read, write: if isSignedIn();
+      }
+    }
+
+    match /leads/{leadId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /proposals/{proposalId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /projects/{projectId} {
+      allow read, write: if isSignedIn();
+
+      match /campaigns/{campaignId} {
+        allow read, write: if isSignedIn();
+      }
+
+      match /history/{logId} {
+        allow read, write: if isSignedIn();
+      }
+    }
+
+    // Required by CampaignProvider's collectionGroup('campaigns') stream.
+    match /{path=**}/campaigns/{campaignId} {
+      allow read, write: if isSignedIn();
+    }
+  }
+}

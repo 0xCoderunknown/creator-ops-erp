@@ -172,7 +172,7 @@ class CampaignTrackingColumn extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            DreamStatusChip(label: ac.pipelineStatus.value),
+                            AppStatusChip(label: ac.pipelineStatus.value),
                           ],
                         ),
                         onTap: () {

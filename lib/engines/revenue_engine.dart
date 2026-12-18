@@ -1,3 +1,4 @@
+import '../config/agency_config.dart';
 import '../domain/app_enums.dart';
 import '../models/campaign_model.dart';
 import '../models/creator_model.dart';
@@ -73,7 +74,7 @@ class ProjectProgressStats {
 class RevenueEngine {
   RevenueEngine._();
 
-  static const double currentGstRate = 0.18;
+  static double get currentGstRate => AgencyConfig.taxRate;
 
   // ─── 1. CORE INVOICE LOGIC ───
   static InvoiceMath calculateInvoice(Project project) {
@@ -208,18 +209,20 @@ class RevenueEngine {
             0.0,
             double.infinity,
           );
-          payables += netRemaining;
-          final creator = creatorMap[ac.creatorId];
+          if (netRemaining > 0) {
+            payables += netRemaining;
+            final creator = creatorMap[ac.creatorId];
 
-          pendingCreatorPayouts.add({
-            'projectId': parentProject.id,
-            'campaignTitle': camp.title,
-            'creatorName': creator?.fullName ?? 'Deleted Creator',
-            'amount': netRemaining,
-            'isUrgent':
-                ac.pipelineStatus == PipelineStatus.postedLive ||
-                parentProject.status == ProjectStatus.completed,
-          });
+            pendingCreatorPayouts.add({
+              'projectId': parentProject.id,
+              'campaignTitle': camp.title,
+              'creatorName': creator?.fullName ?? 'Deleted Creator',
+              'amount': netRemaining,
+              'isUrgent':
+                  ac.pipelineStatus == PipelineStatus.postedLive ||
+                  parentProject.status == ProjectStatus.completed,
+            });
+          }
         }
       }
     }

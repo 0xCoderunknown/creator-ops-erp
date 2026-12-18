@@ -173,7 +173,9 @@ class Proposal {
       status: ProposalStatus.fromString(m['status'] ?? 'Draft'),
       createdAt: (m['created_at'] is Timestamp)
           ? (m['created_at'] as Timestamp).toDate()
-          : DateTime.now(),
+          : (m['created_at'] is String
+                ? DateTime.tryParse(m['created_at'] as String) ?? DateTime.now()
+                : DateTime.now()),
       internalNotes: m['internal_notes'] ?? '',
       storedClientPrice: (m['total_client_price'] as num?)?.toDouble(),
     );

@@ -14,12 +14,13 @@ import '../services/audit_logger_service.dart';
 import '../services/firestore_service.dart';
 
 class ProjectProvider extends ChangeNotifier {
-  final FirestoreService _service = FirestoreService();
+  final FirestoreService _service;
 
   List<Project> _projects = [];
   List<Project> _archivedProjects = [];
   bool _archivedLoaded = false;
   StreamSubscription? _projectSub;
+  bool _streamActive = false;
 
   bool _isLoading = true;
   String? _error;
@@ -32,17 +33,51 @@ class ProjectProvider extends ChangeNotifier {
 
   String? get error => _error;
 
-  ProjectProvider() {
+  ProjectProvider({FirestoreService? service, bool autoStart = true})
+    : _service = service ?? FirestoreService() {
+    if (autoStart) {
+      syncAuth(true);
+    }
+  }
+
+  /// Starts or stops Firestore listeners based on authentication readiness.
+  void syncAuth(bool enabled) {
+    if (!enabled || !_service.isAvailable) {
+      if (_streamActive ||
+          _projects.isNotEmpty ||
+          _archivedProjects.isNotEmpty) {
+        _projectSub?.cancel();
+        _projectSub = null;
+        _streamActive = false;
+        _projects = [];
+        _archivedProjects = [];
+        _archivedLoaded = false;
+        _isLoading = false;
+        _error = null;
+        notifyListeners();
+      } else if (_isLoading) {
+        _isLoading = false;
+        notifyListeners();
+      }
+      return;
+    }
+
+    if (_streamActive) return;
     _initProjectStream();
   }
 
   void _initProjectStream() {
+    _streamActive = true;
+    _isLoading = true;
     _projectSub = _service
         .streamCollection(
           path: CloudPaths.projects,
           queryBuilder: (q) => q.where(
             CloudFields.status,
-            isEqualTo: ProjectStatus.active.value,
+            whereIn: [
+              ProjectStatus.active.value,
+              ProjectStatus.completed.value,
+            ],
           ),
           builder: (doc) => Project.fromFirestore(doc),
         )
@@ -54,19 +89,19 @@ class ProjectProvider extends ChangeNotifier {
         }, onError: (err) => _handleError("Project Stream", err));
   }
 
-  /// Loads completed/dropped/archived projects on-demand when viewing Archive.
+  /// Loads dropped/archived projects on-demand when viewing Archive or Client profiles.
   Future<void> loadArchivedProjects({bool force = false}) async {
+    if (!_service.isAvailable) {
+      _archivedLoaded = true;
+      return;
+    }
     if (_archivedLoaded && !force) return;
     try {
       final list = await _service.getCollection(
         path: CloudPaths.projects,
         queryBuilder: (q) => q.where(
           CloudFields.status,
-          whereIn: [
-            ProjectStatus.completed.value,
-            ProjectStatus.dropped.value,
-            ProjectStatus.archived.value,
-          ],
+          whereIn: [ProjectStatus.dropped.value, ProjectStatus.archived.value],
         ),
         builder: (doc) => Project.fromFirestore(doc),
       );
@@ -112,13 +147,56 @@ class ProjectProvider extends ChangeNotifier {
         path: '${CloudPaths.projects}/${u.id}',
         data: u.toMap(),
       );
-      if (u.status != ProjectStatus.active ||
+      if (u.status == ProjectStatus.archived ||
+          u.status == ProjectStatus.dropped ||
           _archivedProjects.any((p) => p.id == u.id)) {
         _archivedLoaded = false;
         notifyListeners();
       }
     } catch (e) {
       _handleError("Update Project", e);
+      rethrow;
+    }
+  }
+
+  /// Atomically updates project details/payments and writes an audit history event.
+  Future<void> updateProjectWithAudit(
+    Project updated, {
+    required String action,
+    required String note,
+    LogType type = LogType.project,
+    String actor = 'System',
+    double? amount,
+    String? reason,
+  }) async {
+    try {
+      final batch = _service.batch;
+      batch.update(
+        _service.getDocumentReference('${CloudPaths.projects}/${updated.id}'),
+        updated.toMap(),
+      );
+      AuditLoggerService.attachLogToBatch(
+        service: _service,
+        batch: batch,
+        projectId: updated.id,
+        creatorId: 'AGENCY',
+        type: type,
+        action: action,
+        note: note,
+        actor: actor,
+        amount: amount,
+        reason: reason,
+      );
+      await batch.commit();
+
+      if (updated.status == ProjectStatus.archived ||
+          updated.status == ProjectStatus.dropped ||
+          _archivedProjects.any((p) => p.id == updated.id)) {
+        _archivedLoaded = false;
+        notifyListeners();
+      }
+    } catch (e) {
+      _handleError("Update Project With Audit", e);
       rethrow;
     }
   }
@@ -281,6 +359,35 @@ class ProjectProvider extends ChangeNotifier {
     String projectId, {
     required List<Campaign> campaigns,
   }) async {
+    await _transitionToClosureStatus(
+      projectId,
+      targetStatus: ProjectStatus.completed,
+      campaigns: campaigns,
+      action: 'PROJECT_COMPLETED',
+      note: 'Project marked as Completed.',
+    );
+  }
+
+  Future<void> archiveProject(
+    String projectId, {
+    required List<Campaign> campaigns,
+  }) async {
+    await _transitionToClosureStatus(
+      projectId,
+      targetStatus: ProjectStatus.archived,
+      campaigns: campaigns,
+      action: 'PROJECT_ARCHIVED',
+      note: 'Project officially moved to cold archive.',
+    );
+  }
+
+  Future<void> _transitionToClosureStatus(
+    String projectId, {
+    required ProjectStatus targetStatus,
+    required List<Campaign> campaigns,
+    required String action,
+    required String note,
+  }) async {
     try {
       final p = projectById(projectId);
       if (p == null) return;
@@ -290,30 +397,15 @@ class ProjectProvider extends ChangeNotifier {
         throw Exception(audit.message);
       }
 
-      final completedProject = p.copyWith(status: ProjectStatus.completed);
-      final batch = _service.batch;
-
-      batch.update(
-        _service.getDocumentReference('${CloudPaths.projects}/$projectId'),
-        completedProject.toMap(),
-      );
-
-      AuditLoggerService.attachLogToBatch(
-        service: _service,
-        batch: batch,
-        projectId: projectId,
-        creatorId: 'AGENCY',
+      final updatedProject = p.copyWith(status: targetStatus);
+      await updateProjectWithAudit(
+        updatedProject,
+        action: action,
+        note: note,
         type: LogType.system,
-        action: 'PROJECT_COMPLETED',
-        note: 'Project officially moved to archive.',
       );
-
-      await batch.commit();
-      _archivedProjects.removeWhere((p) => p.id == projectId);
-      _archivedLoaded = false;
-      notifyListeners();
     } catch (e) {
-      _handleError("Complete Project Failed", e);
+      _handleError("Project Status Transition Failed", e);
       rethrow;
     }
   }

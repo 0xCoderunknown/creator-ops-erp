@@ -163,7 +163,12 @@ class _AssignCreatorDialogState extends State<AssigncreatorDialog> {
       projectProv.projects,
     );
 
-    const String blockedDaysInfo = 'None marked';
+    final String blockedDaysInfo =
+        (creator.busyFrom != null &&
+            creator.busyTo != null &&
+            creator.busyTo!.isAfter(DateTime.now()))
+        ? '${AppFormatters.mediumDate.format(creator.busyFrom!)} to ${AppFormatters.mediumDate.format(creator.busyTo!)}'
+        : 'None marked';
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -185,15 +190,18 @@ class _AssignCreatorDialogState extends State<AssigncreatorDialog> {
           ),
           const SizedBox(height: 8),
 
-          const Row(
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.block, size: 14, color: Colors.red),
-              SizedBox(width: 6),
+              const Icon(Icons.block, size: 14, color: Colors.red),
+              const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   'Unavailable Days: $blockedDaysInfo',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],

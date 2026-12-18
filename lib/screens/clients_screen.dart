@@ -43,7 +43,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DreamPageHeader(
+            AppPageHeader(
               title: 'Clients',
               subtitle: '${clients.length} clients in your roster.',
               searchHint: 'Search by name, industry, or location…',

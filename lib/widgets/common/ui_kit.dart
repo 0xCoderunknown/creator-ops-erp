@@ -2,16 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
 
-export 'dream_audit_log_dialog.dart';
+export 'app_audit_log_dialog.dart';
 
 // ===========================================================================
 // 1. UNIFIED DESIGN STATUS CHIP
 // ===========================================================================
-class DreamStatusChip extends StatelessWidget {
+class AppStatusChip extends StatelessWidget {
   final String label;
   final Color? customColor;
 
-  const DreamStatusChip({super.key, required this.label, this.customColor});
+  const AppStatusChip({super.key, required this.label, this.customColor});
 
   @override
   Widget build(BuildContext context) {
@@ -40,11 +40,11 @@ class DreamStatusChip extends StatelessWidget {
 // ===========================================================================
 // 2. UNIFIED METADATA SECTION BOX
 // ===========================================================================
-class DreamSectionBox extends StatelessWidget {
+class AppSectionBox extends StatelessWidget {
   final String title;
   final Widget child;
 
-  const DreamSectionBox({super.key, required this.title, required this.child});
+  const AppSectionBox({super.key, required this.title, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +78,7 @@ class DreamSectionBox extends StatelessWidget {
 // ===========================================================================
 // 4. GLOBAL SYSTEM CONFIRM DIALOGS
 // ===========================================================================
-Future<bool?> showDreamConfirm(
+Future<bool?> showAppConfirm(
   BuildContext context, {
   required String title,
   required String body,
@@ -114,7 +114,7 @@ Future<bool?> showDreamConfirm(
 // ===========================================================================
 // 5. GLOBAL PAGE LAYOUT SCROLL HEADERS
 // ===========================================================================
-class DreamPageHeader extends StatelessWidget {
+class AppPageHeader extends StatelessWidget {
   final String title;
   final String subtitle;
   final String searchHint;
@@ -123,7 +123,7 @@ class DreamPageHeader extends StatelessWidget {
   final VoidCallback? onAction;
   final Widget? filterWidget;
 
-  const DreamPageHeader({
+  const AppPageHeader({
     super.key,
     required this.title,
     required this.subtitle,
@@ -218,7 +218,7 @@ class DreamPageHeader extends StatelessWidget {
 }
 
 // ===========================================================================
-class DreamLedgerCard extends StatelessWidget {
+class AppLedgerCard extends StatelessWidget {
   final String title;
   final String row1Label;
   final String row1Value;
@@ -228,7 +228,7 @@ class DreamLedgerCard extends StatelessWidget {
   final String totalValue;
   final Color themeColor;
 
-  const DreamLedgerCard({
+  const AppLedgerCard({
     super.key,
     required this.title,
     required this.row1Label,
@@ -296,11 +296,11 @@ class DreamLedgerCard extends StatelessWidget {
   }
 }
 
-class DreamMiniBadge extends StatelessWidget {
+class AppMiniBadge extends StatelessWidget {
   final String label;
   final Color color;
 
-  const DreamMiniBadge({super.key, required this.label, required this.color});
+  const AppMiniBadge({super.key, required this.label, required this.color});
 
   @override
   Widget build(BuildContext context) {

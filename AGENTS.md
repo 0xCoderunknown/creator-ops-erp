@@ -1,4 +1,4 @@
-# DreamFluenzer ERP — AI Operating Constitution
+# CreatorOps ERP — AI Operating Constitution
 
 > **100% AI-Developed & AI-Maintained.** The human user is the **Product Manager (PM)** (owns scope & approvals). Read this file first, then use [`SYSTEM_MAP.md`](SYSTEM_MAP.md) for direct file/symbol routing.
 
@@ -8,7 +8,7 @@
 
 1. **Twin Budget Principle:** Liquid cash (`baseBudget`, `effectiveBudget`, `advanceReceived`) and Barter GMV (`gmvBudget`, `distributedGmv`) are strictly isolated. **Never** sum cash and barter into a single total.
 2. **Froyo Rules ([`lib/domain/froyo_rules.dart`](lib/domain/froyo_rules.dart)):**
-   - **Archive Lock:** Never move a project to `ProjectStatus.completed` or archive if it has `0` campaigns, any creator in a non-terminal status (`draftRequested`, `reviewing`, `changesRequested`, `approvedByAgency`, `awaitingClientSignoff`), or any `postedLive` creator with `isPaid != true`.
+   - **Archive Lock:** Never move a project to `ProjectStatus.completed` or `ProjectStatus.archived` if it has `0` campaigns, any creator in a non-terminal status (`draftRequested`, `reviewing`, `changesRequested`, `approvedByAgency`, `awaitingClientSignoff`), or any cash-paid `postedLive` creator (`agreedPayout > 0`) with `isPaid != true`.
    - **Advance Safety Net:** Creator advance payouts must never exceed client advance received minus other creator advances paid (`RevenueEngine.calculateAvailableAdvancePool`, `FroyoRules.validateAdvancePayment`).
 3. **Atomic Mutations & Audit Log:** Multi-document writes must use Firestore `WriteBatch` or `Transaction`. Mutations altering creator money, assignment, or project status must log via [`AuditLoggerService`](lib/services/audit_logger_service.dart).
 4. **Product Boundaries:** NOT a social media auto-scheduler, web-scraping influencer discovery tool, or employee HRMS/payroll system.

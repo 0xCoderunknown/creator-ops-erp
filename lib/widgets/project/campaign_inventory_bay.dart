@@ -425,7 +425,11 @@ class CampaignInventoryBay extends StatelessWidget {
                             final idx = updatedPool.indexWhere(
                               (i) => i.id == existingItem.id,
                             );
-                            updatedPool[idx] = item;
+                            if (idx != -1) {
+                              updatedPool[idx] = item;
+                            } else {
+                              updatedPool.add(item);
+                            }
                           } else {
                             updatedPool.add(item);
                           }

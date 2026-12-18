@@ -135,7 +135,10 @@ class AssignedCreator {
       creatorName: m['creator_name'] ?? '',
       individualDeadline: (m['individual_deadline'] is Timestamp)
           ? (m['individual_deadline'] as Timestamp).toDate()
-          : DateTime.now(),
+          : (m['individual_deadline'] is String
+                ? DateTime.tryParse(m['individual_deadline'] as String) ??
+                      DateTime.now()
+                : DateTime.now()),
       agreedPayout: (m['agreed_payout'] as num?)?.toDouble() ?? 0.0,
       pipelineStatus: PipelineStatus.fromString(
         m['pipeline_status'] ?? PipelineStatus.draftRequested.value,
@@ -214,7 +217,10 @@ class Campaign {
       title: data['title'] ?? '',
       cycleEndDate: (data['cycle_end_date'] is Timestamp)
           ? (data['cycle_end_date'] as Timestamp).toDate()
-          : DateTime.now(),
+          : (data['cycle_end_date'] is String
+                ? DateTime.tryParse(data['cycle_end_date'] as String) ??
+                      DateTime.now()
+                : DateTime.now()),
       expenses: (data['expenses'] as num?)?.toDouble() ?? 0.0,
       inventoryPool: (data['inventory_pool'] as List? ?? [])
           .map((i) => CampaignInventory.fromMap(i))

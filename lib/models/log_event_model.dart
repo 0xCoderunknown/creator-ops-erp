@@ -42,7 +42,9 @@ class LogEvent {
     note: m['note'] as String? ?? '',
     timestamp: (m['timestamp'] is Timestamp)
         ? (m['timestamp'] as Timestamp).toDate()
-        : DateTime.now(),
+        : (m['timestamp'] is String
+              ? DateTime.tryParse(m['timestamp'] as String) ?? DateTime.now()
+              : DateTime.now()),
     actor: m['actor'] as String? ?? 'System',
     amount: (m['amount'] as num?)?.toDouble(),
     reason: m['reason'] as String?,

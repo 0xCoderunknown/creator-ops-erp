@@ -97,6 +97,7 @@ class Creator {
   factory Creator.fromMap(Map<String, dynamic> m, {String? id}) {
     DateTime? parseDateTime(dynamic val) {
       if (val is Timestamp) return val.toDate();
+      if (val is String) return DateTime.tryParse(val);
       return null;
     }
 

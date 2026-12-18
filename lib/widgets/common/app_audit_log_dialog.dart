@@ -6,11 +6,11 @@ import '../../domain/app_enums.dart';
 import '../../models/log_event_model.dart';
 import '../../theme/app_theme.dart';
 
-class DreamAuditLogDialog extends StatelessWidget {
+class AppAuditLogDialog extends StatelessWidget {
   final String title;
   final Future<List<LogEvent>> fetchLogs;
 
-  const DreamAuditLogDialog({
+  const AppAuditLogDialog({
     super.key,
     required this.title,
     required this.fetchLogs,

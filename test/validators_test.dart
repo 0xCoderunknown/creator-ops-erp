@@ -1,4 +1,4 @@
-import 'package:dreamfluenzer_erp/utils/validators.dart';
+import 'package:creator_ops_erp/utils/validators.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -35,7 +35,7 @@ void main() {
     });
 
     test('Accepts valid email formats', () {
-      expect(Validators.validateEmail('operator@dreamfluenzer.com'), isNull);
+      expect(Validators.validateEmail('operator@creatorops.dev'), isNull);
       expect(Validators.validateEmail('test.lead+ops@agency.co.in'), isNull);
     });
 

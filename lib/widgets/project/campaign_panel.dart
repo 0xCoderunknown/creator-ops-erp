@@ -325,7 +325,7 @@ class _CampaignPanelState extends State<CampaignPanel> {
   void _confirmDelete(BuildContext context) {
     final scaffoldMessenger = ScaffoldMessenger.of(context);
 
-    showDreamConfirm(
+    showAppConfirm(
       context,
       title: 'Delete Campaign?',
       body: 'This will remove all creator assignments within this cycle. This cannot be undone.',

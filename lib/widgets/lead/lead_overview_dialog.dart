@@ -77,7 +77,7 @@ class LeadOverviewDialog extends StatelessWidget {
                         const SizedBox(height: 4),
                         Row(
                           children: [
-                            DreamStatusChip(label: lead.status.value),
+                            AppStatusChip(label: lead.status.value),
                             const SizedBox(width: 8),
                             Text(
                               lead.primaryCategory.value,

@@ -1,7 +1,7 @@
-import 'package:dreamfluenzer_erp/domain/app_enums.dart';
-import 'package:dreamfluenzer_erp/engines/crm_analytics_engine.dart';
-import 'package:dreamfluenzer_erp/models/campaign_model.dart';
-import 'package:dreamfluenzer_erp/models/project_model.dart';
+import 'package:creator_ops_erp/domain/app_enums.dart';
+import 'package:creator_ops_erp/engines/crm_analytics_engine.dart';
+import 'package:creator_ops_erp/models/campaign_model.dart';
+import 'package:creator_ops_erp/models/project_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures/mock_factory.dart';

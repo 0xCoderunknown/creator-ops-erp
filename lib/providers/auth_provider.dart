@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppAuthProvider extends ChangeNotifier {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseAuth? _auth;
   User? _user;
   bool _isLoading = false;
   StreamSubscription<User?>? _authSub;
@@ -12,7 +13,14 @@ class AppAuthProvider extends ChangeNotifier {
   // ─── INITIALIZATION STATE ───
   bool _isInitialized = false;
 
-  AppAuthProvider() {
+  AppAuthProvider({FirebaseAuth? auth})
+    : _auth =
+          auth ?? (Firebase.apps.isNotEmpty ? FirebaseAuth.instance : null) {
+    if (_auth == null) {
+      _isInitialized = true;
+      return;
+    }
+
     _authSub = _auth.authStateChanges().listen(
       (User? user) {
         _user = user;
@@ -48,9 +56,14 @@ class AppAuthProvider extends ChangeNotifier {
 
   // ─── AUTH ACTIONS ───
   Future<void> loginWithEmail(String email, String password) async {
+    final auth = _auth;
+    if (auth == null) {
+      throw 'Firebase is not configured. Add credentials in assets/config/config.json.';
+    }
+
     try {
       setStateLoading(true);
-      await _auth.signInWithEmailAndPassword(
+      await auth.signInWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
@@ -64,8 +77,14 @@ class AppAuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    final auth = _auth;
+    if (auth == null) {
+      _user = null;
+      notifyListeners();
+      return;
+    }
     setStateLoading(true);
-    await _auth.signOut();
+    await auth.signOut();
     _user = null;
     setStateLoading(false);
   }

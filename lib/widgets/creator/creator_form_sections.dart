@@ -107,11 +107,13 @@ class CreatorVacationSwitchTile extends StatelessWidget {
         activeThumbColor: Colors.red,
         onChanged: (isTurnedOn) async {
           if (isTurnedOn) {
-            final minDate = DateTime.now().add(const Duration(days: 30));
+            final now = DateTime.now();
+            final today = DateTime(now.year, now.month, now.day);
             final picked = await showDateRangePicker(
               context: context,
-              firstDate: minDate,
-              lastDate: DateTime.now().add(const Duration(days: 365)),
+              initialDateRange: busyRange,
+              firstDate: today,
+              lastDate: today.add(const Duration(days: 365)),
               helpText: 'Select Away Dates',
             );
             if (picked != null) onRangeChanged(picked);

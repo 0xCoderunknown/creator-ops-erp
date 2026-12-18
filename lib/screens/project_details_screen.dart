@@ -68,7 +68,8 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
     final stats = RevenueEngine.calculateProgress(campaigns);
     final bool isLocked =
         project.status == ProjectStatus.completed ||
-        project.status == ProjectStatus.archived;
+        project.status == ProjectStatus.archived ||
+        project.status == ProjectStatus.dropped;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F5FA),
@@ -161,17 +162,28 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
           ),
         ),
         if (project.isRetainer)
-          DreamStatusChip(
+          AppStatusChip(
             label:
                 'Retainer: ${stats.completedCampaigns} / ${project.durationMonths} months',
             customColor: AppTheme.primaryPurple,
           ),
         const SizedBox(width: 10),
-        DreamStatusChip(label: project.status.value),
+        AppStatusChip(label: project.status.value),
         const SizedBox(width: 12),
         _DeadlineIndicator(deadline: project.deadline, isOverdue: isOverdue),
         if (project.status == ProjectStatus.active) ...[
-          const SizedBox(width: 16),
+          const SizedBox(width: 12),
+          OutlinedButton.icon(
+            onPressed: () => showDialog(
+              context: context,
+              barrierDismissible: false,
+              builder: (_) =>
+                  EditProjectDialog(project: project, campaigns: campaigns),
+            ),
+            icon: const Icon(Icons.edit_outlined, size: 16),
+            label: const Text('Edit / Payment'),
+          ),
+          const SizedBox(width: 10),
           ElevatedButton.icon(
             onPressed: () =>
                 _attemptToArchive(context, project, campaigns, prov),
@@ -181,6 +193,25 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
               backgroundColor: AppTheme.success,
               foregroundColor: Colors.white,
             ),
+          ),
+        ] else if (project.status == ProjectStatus.completed) ...[
+          const SizedBox(width: 12),
+          OutlinedButton.icon(
+            onPressed: () => showDialog(
+              context: context,
+              barrierDismissible: false,
+              builder: (_) =>
+                  EditProjectDialog(project: project, campaigns: campaigns),
+            ),
+            icon: const Icon(Icons.payments_outlined, size: 16),
+            label: const Text('Record Payment'),
+          ),
+          const SizedBox(width: 10),
+          ElevatedButton.icon(
+            onPressed: () =>
+                _moveToColdArchive(context, project, campaigns, prov),
+            icon: const Icon(Icons.inventory_2_outlined, size: 16),
+            label: const Text('Archive'),
           ),
         ],
       ],
@@ -208,7 +239,7 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final billingCard = DreamLedgerCard(
+          final billingCard = AppLedgerCard(
             title: 'Client Billing',
             row1Label: 'Effective Budget',
             row1Value: '₹${fmt.format(project.effectiveBudget)}',
@@ -218,7 +249,7 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
             totalValue: '₹${fmt.format(project.balanceDue)}',
             themeColor: Colors.green,
           );
-          final payoutsCard = DreamLedgerCard(
+          final payoutsCard = AppLedgerCard(
             title: 'Creator Payouts',
             row1Label: 'Total Agreed',
             row1Value: '₹${fmt.format(stats.totalPayouts)}',
@@ -228,7 +259,7 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
             totalValue: '₹${fmt.format(stats.pendingPayouts)}',
             themeColor: Colors.orange,
           );
-          final logisticsCard = DreamLedgerCard(
+          final logisticsCard = AppLedgerCard(
             title: 'Product Inventory',
             row1Label: 'Product Budget',
             row1Value: '₹${fmt.format(logistics.totalGmvBudget)}',
@@ -300,6 +331,42 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
     );
   }
 
+  Future<void> _moveToColdArchive(
+    BuildContext context,
+    Project project,
+    List<Campaign> campaigns,
+    ProjectProvider prov,
+  ) async {
+    final confirmed = await showAppConfirm(
+      context,
+      title: 'Move to Archive?',
+      body: project.isPaymentPending
+          ? 'Client still has ${AppFormatters.inr(project.balanceDue)} balance due. Moving to Archive will remove it from active billing views.'
+          : 'This will move ${project.projectName} to cold archive.',
+      confirmText: 'Archive',
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await prov.archiveProject(project.id, campaigns: campaigns);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${project.projectName} moved to archive.'),
+          backgroundColor: AppTheme.success,
+        ),
+      );
+      context.pop();
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to archive project: $e'),
+          backgroundColor: AppTheme.error,
+        ),
+      );
+    }
+  }
+
   void _attemptToArchive(
     BuildContext context,
     Project project,
@@ -319,7 +386,7 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
       return;
     }
 
-    final confirmed = await showDreamConfirm(
+    final confirmed = await showAppConfirm(
       context,
       title: 'Archive Project?',
       body:

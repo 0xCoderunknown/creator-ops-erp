@@ -1,3 +1,5 @@
+import 'agency_config.dart';
+
 /// Single source of truth for all business-rule validation messages.
 ///
 /// These strings are returned by [FroyoRules] when a rule check fails.
@@ -35,11 +37,11 @@ class RuleMessages {
 
   /// Shown when the requested advance exceeds the agreed payout for that creator.
   static String advanceExceedsPayout(double agreedPayout) =>
-      'Advance cannot exceed the total agreed payout (₹${agreedPayout.toStringAsFixed(0)}).';
+      'Advance cannot exceed the total agreed payout (${AgencyConfig.currencySymbol}${agreedPayout.toStringAsFixed(0)}).';
 
   /// Shown when the agency doesn't have enough client advance to cover the payment.
   static String insufficientClientFunds(double maxAvailable) =>
-      'Not enough client advance to cover this. Max you can pay right now: ₹${maxAvailable.toStringAsFixed(0)}.';
+      'Not enough client advance to cover this. Max you can pay right now: ${AgencyConfig.currencySymbol}${maxAvailable.toStringAsFixed(0)}.';
 
   // ===========================================================================
   // Project Creation / Wizard

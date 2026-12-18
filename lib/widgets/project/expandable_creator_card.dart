@@ -178,7 +178,7 @@ class ExpandableCreatorCardState extends State<ExpandableCreatorCard> {
       return CreatorLogisticsTile(
         creator: widget.creator,
         allocatedItems: _allocatedItems,
-        onStatusChanged: (item, val) {
+        onStatusChanged: (item, val) async {
           final idx = _allocatedItems.indexWhere(
             (i) => i.inventoryId == item.inventoryId,
           );
@@ -192,7 +192,26 @@ class ExpandableCreatorCardState extends State<ExpandableCreatorCard> {
               notes: item.notes,
             );
           });
-          _save();
+          // Persist logistics updates without letting unrelated advance errors block shipping changes.
+          final messenger = ScaffoldMessenger.of(context);
+          final updatedCreator = widget.creator.copyWith(
+            allocatedItems: _allocatedItems,
+          );
+          try {
+            await widget.campaignProv.updateCreatorInCampaign(
+              projectId: widget.project.id,
+              campaignId: widget.campaign.id,
+              updatedCreator: updatedCreator,
+            );
+          } catch (e) {
+            if (!mounted) return;
+            messenger.showSnackBar(
+              SnackBar(
+                content: Text('Failed to update logistics: $e'),
+                backgroundColor: AppTheme.error,
+              ),
+            );
+          }
         },
       );
     }
@@ -265,7 +284,7 @@ class ExpandableCreatorCardState extends State<ExpandableCreatorCard> {
             WhatsAppHelper.launch(uri);
           },
         ),
-        DreamStatusChip(label: widget.creator.pipelineStatus.value),
+        AppStatusChip(label: widget.creator.pipelineStatus.value),
       ],
     );
   }
@@ -330,10 +349,11 @@ class ExpandableCreatorCardState extends State<ExpandableCreatorCard> {
             allocatedItems: _allocatedItems,
             isLocked: widget.isLocked,
             onNotesChanged: (item, val) {
+              final idx = _allocatedItems.indexWhere(
+                (i) => i.inventoryId == item.inventoryId,
+              );
+              if (idx == -1) return;
               setState(() {
-                final idx = _allocatedItems.indexWhere(
-                  (i) => i.inventoryId == item.inventoryId,
-                );
                 _allocatedItems[idx] = AllocatedItem(
                   inventoryId: item.inventoryId,
                   itemName: item.itemName,

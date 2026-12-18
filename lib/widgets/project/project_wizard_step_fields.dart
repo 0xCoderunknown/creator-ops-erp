@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../utils/formatters.dart';
 
+import '../../config/agency_config.dart';
 import '../../domain/app_enums.dart';
+import '../../engines/revenue_engine.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/validators.dart';
 import '../common/ui_kit.dart';
@@ -50,7 +52,7 @@ class ProjectWizardProjectFields extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        DreamSectionBox(
+        AppSectionBox(
           title: 'CORE DETAILS',
           child: Column(
             children: [
@@ -131,7 +133,7 @@ class ProjectWizardProjectFields extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        DreamSectionBox(
+        AppSectionBox(
           title: isPrGiftMode ? 'Barter Budget' : 'FINANCIALS',
           child: Column(
             children: [
@@ -141,9 +143,10 @@ class ProjectWizardProjectFields extends StatelessWidget {
                     child: TextFormField(
                       controller: baseBudgetController,
                       textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'Cash Budget *',
-                        prefixIcon: Icon(Icons.currency_rupee),
+                      decoration: InputDecoration(
+                        labelText:
+                            'Cash Budget (${AgencyConfig.currencySymbol}) *',
+                        prefixIcon: const Icon(Icons.payments_outlined),
                       ),
                       keyboardType: TextInputType.number,
                       enabled: !isPrGiftMode,
@@ -167,9 +170,21 @@ class ProjectWizardProjectFields extends StatelessWidget {
                       validator: (v) {
                         if (isPrGiftMode) return null;
                         final advance = double.tryParse(v ?? '0') ?? 0.0;
-                        final budget =
+                        if (advance < 0) return 'Cannot be negative';
+                        final base =
                             double.tryParse(baseBudgetController.text) ?? 0.0;
-                        if (advance > budget) return 'Cannot exceed budget';
+                        final months =
+                            selectedBillingModel == BillingModel.retainer
+                            ? (int.tryParse(durationMonthsController.text) ?? 1)
+                                  .clamp(1, 120)
+                            : 1;
+                        final contract = base * months;
+                        final maxBudget = isGstExclusive
+                            ? contract * (1 + RevenueEngine.currentGstRate)
+                            : contract;
+                        if (advance > maxBudget + 0.01) {
+                          return 'Cannot exceed effective budget (${AppFormatters.inr(maxBudget)})';
+                        }
                         return null;
                       },
                     ),
@@ -195,13 +210,16 @@ class ProjectWizardProjectFields extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               SwitchListTile(
-                title: const Text(
-                  'GST Exclusive Pricing',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                title: Text(
+                  '${AgencyConfig.taxLabel} Exclusive Pricing',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-                subtitle: const Text(
-                  'Turn on if budget excludes 18% GST',
-                  style: TextStyle(fontSize: 12),
+                subtitle: Text(
+                  'Turn on if budget excludes ${(AgencyConfig.taxRate * 100).toStringAsFixed(0)}% ${AgencyConfig.taxLabel}',
+                  style: const TextStyle(fontSize: 12),
                 ),
                 value: isGstExclusive,
                 activeThumbColor: AppTheme.primaryPurple,
@@ -214,7 +232,7 @@ class ProjectWizardProjectFields extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        DreamSectionBox(
+        AppSectionBox(
           title: 'TIMELINE',
           child: ListTile(
             shape: RoundedRectangleBorder(

@@ -1,11 +1,11 @@
-import 'package:dreamfluenzer_erp/domain/app_enums.dart';
-import 'package:dreamfluenzer_erp/models/campaign_model.dart';
-import 'package:dreamfluenzer_erp/models/client_model.dart';
-import 'package:dreamfluenzer_erp/models/creator_model.dart';
-import 'package:dreamfluenzer_erp/models/lead_model.dart';
-import 'package:dreamfluenzer_erp/models/log_event_model.dart';
-import 'package:dreamfluenzer_erp/models/project_model.dart';
-import 'package:dreamfluenzer_erp/models/proposal_model.dart';
+import 'package:creator_ops_erp/domain/app_enums.dart';
+import 'package:creator_ops_erp/models/campaign_model.dart';
+import 'package:creator_ops_erp/models/client_model.dart';
+import 'package:creator_ops_erp/models/creator_model.dart';
+import 'package:creator_ops_erp/models/lead_model.dart';
+import 'package:creator_ops_erp/models/log_event_model.dart';
+import 'package:creator_ops_erp/models/project_model.dart';
+import 'package:creator_ops_erp/models/proposal_model.dart';
 
 /// Centralized Mock Factory for fast, token-efficient testing.
 /// Provides default dummy instances so AI maintainers can write tests in 1-2 lines.

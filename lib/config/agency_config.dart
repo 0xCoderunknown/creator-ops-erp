@@ -1,4 +1,4 @@
-/// Agency configuration — the only file human operators need to edit.
+/// Agency configuration — central runtime settings loaded from JSON.
 ///
 /// These are generic FOSS-safe defaults. When the app boots, [AppConfig.load]
 /// overrides these fields dynamically from:
@@ -10,7 +10,7 @@
 class AgencyConfig {
   // ─── BRAND & PORTAL IDENTITY ───
   static String agencyName = 'MY AGENCY';
-  static String portalTitle = 'Agency ERP';
+  static String portalTitle = 'CreatorOps ERP';
   static String legalEntity = 'My Agency Pvt Ltd';
   static String location = 'City, State, Country';
   static String defaultCity = 'City';
@@ -23,6 +23,14 @@ class AgencyConfig {
   // ─── AUTHENTICATION GATE ───
   // Fail-closed by default; config.demo.json explicitly sets false for demo mode.
   static bool loginRequired = true;
+
+  // ─── REGIONAL, CURRENCY & TAX DEFAULTS ───
+  static String currencySymbol = '₹';
+  static String pdfCurrencyPrefix = 'Rs. ';
+  static String currencyLocale = 'en_IN';
+  static String taxLabel = 'GST';
+  static double taxRate = 0.18;
+  static String phoneDialPrefix = '+91';
 
   // ─── BILLING & COMPLIANCE ───
   static String bankName = 'Commercial Bank';
@@ -46,6 +54,18 @@ class AgencyConfig {
     if (data['loginRequired'] is bool) {
       loginRequired = data['loginRequired'] as bool;
     }
+    currencySymbol = data['currencySymbol'] as String? ?? currencySymbol;
+    pdfCurrencyPrefix =
+        data['pdfCurrencyPrefix'] as String? ?? pdfCurrencyPrefix;
+    currencyLocale = data['currencyLocale'] as String? ?? currencyLocale;
+    taxLabel = data['taxLabel'] as String? ?? taxLabel;
+    if (data['taxRate'] is num) {
+      final parsedRate = (data['taxRate'] as num).toDouble();
+      if (parsedRate >= 0 && parsedRate <= 1.0) {
+        taxRate = parsedRate;
+      }
+    }
+    phoneDialPrefix = data['phoneDialPrefix'] as String? ?? phoneDialPrefix;
     bankName = data['bankName'] as String? ?? bankName;
     accountNumber = data['accountNumber'] as String? ?? accountNumber;
     ifscCode = data['ifscCode'] as String? ?? ifscCode;

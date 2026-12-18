@@ -1,5 +1,5 @@
-import 'package:dreamfluenzer_erp/config/agency_config.dart';
-import 'package:dreamfluenzer_erp/config/app_config.dart';
+import 'package:creator_ops_erp/config/agency_config.dart';
+import 'package:creator_ops_erp/config/app_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -9,7 +9,7 @@ void main() {
     test('Fallback to defaultDemoOptions when uninitialized', () {
       expect(
         AppConfig.defaultDemoOptions.projectId,
-        equals('demo-dreamfluenzer'),
+        equals('demo-creator-ops'),
       );
       expect(AppConfig.defaultDemoOptions.apiKey, contains('DEMO'));
     });
@@ -34,6 +34,33 @@ void main() {
       expect(AgencyConfig.accountNumber, equals('1122334455'));
       expect(AgencyConfig.upiId, equals('test@upi'));
       expect(AgencyConfig.loginRequired, isTrue);
+    });
+
+    test('AgencyConfig supports configurable regional currency & tax rate', () {
+      final prevSymbol = AgencyConfig.currencySymbol;
+      final prevLocale = AgencyConfig.currencyLocale;
+      final prevTaxLabel = AgencyConfig.taxLabel;
+      final prevTaxRate = AgencyConfig.taxRate;
+
+      AgencyConfig.initFromMap({
+        'currencySymbol': r'$',
+        'currencyLocale': 'en_US',
+        'taxLabel': 'VAT',
+        'taxRate': 0.2,
+      });
+
+      expect(AgencyConfig.currencySymbol, equals(r'$'));
+      expect(AgencyConfig.currencyLocale, equals('en_US'));
+      expect(AgencyConfig.taxLabel, equals('VAT'));
+      expect(AgencyConfig.taxRate, equals(0.2));
+
+      // Restore defaults so subsequent tests are unaffected.
+      AgencyConfig.initFromMap({
+        'currencySymbol': prevSymbol,
+        'currencyLocale': prevLocale,
+        'taxLabel': prevTaxLabel,
+        'taxRate': prevTaxRate,
+      });
     });
 
     test('AgencyConfig handles null gracefully without throwing', () {

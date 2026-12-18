@@ -54,10 +54,10 @@ class FroyoRules {
           );
         }
 
-        // Financial Closure: If the content went live, the creator must be paid.
+        // Financial Closure: If the content went live and has a cash payout, the creator must be paid.
         final wasSuccessful = status == PipelineStatus.postedLive;
 
-        if (wasSuccessful && !creator.isPaid) {
+        if (wasSuccessful && creator.agreedPayout > 0 && !creator.isPaid) {
           return RuleResult.fail(
             RuleMessages.creatorUnpaidAfterPosting(
               creator.creatorName,

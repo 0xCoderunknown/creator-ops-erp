@@ -1,8 +1,8 @@
-import 'package:dreamfluenzer_erp/config/proposal_templates.dart';
-import 'package:dreamfluenzer_erp/domain/app_enums.dart';
-import 'package:dreamfluenzer_erp/engines/proposal_compiler_engine.dart';
-import 'package:dreamfluenzer_erp/models/proposal_model.dart';
-import 'package:dreamfluenzer_erp/utils/formatters.dart';
+import 'package:creator_ops_erp/config/proposal_templates.dart';
+import 'package:creator_ops_erp/domain/app_enums.dart';
+import 'package:creator_ops_erp/engines/proposal_compiler_engine.dart';
+import 'package:creator_ops_erp/models/proposal_model.dart';
+import 'package:creator_ops_erp/utils/formatters.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures/mock_factory.dart';

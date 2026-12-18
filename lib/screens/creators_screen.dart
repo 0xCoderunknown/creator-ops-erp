@@ -65,7 +65,7 @@ class _CreatorRosterScreenState extends State<CreatorRosterScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DreamPageHeader(
+            AppPageHeader(
               title: 'Creator Roster',
               subtitle:
                   '${activeCreators.length} active creators in the directory.',

@@ -25,9 +25,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   @override
   Widget build(BuildContext context) {
     // ─── 1. CORE ROSTER RESOLUTIONS ───
-    final projects = context.select<ProjectProvider, List<Project>>(
-      (p) => _showArchive ? p.archivedProjects : p.projects,
-    );
+    final projects = context.select<ProjectProvider, List<Project>>((p) {
+      if (!_showArchive) return p.projects;
+      final completed = p.projects.where(
+        (proj) => proj.status == ProjectStatus.completed,
+      );
+      return [...completed, ...p.archivedProjects];
+    });
     final clients = context.select<ClientProvider, List<Client>>(
       (p) => p.clients,
     );
@@ -77,7 +81,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   }
 
   Widget _buildHeader(int count) {
-    return DreamPageHeader(
+    return AppPageHeader(
       title: 'Projects Board',
       subtitle: '$count ${_showArchive ? 'archived' : 'active'} projects.',
       searchHint: 'Search projects...',

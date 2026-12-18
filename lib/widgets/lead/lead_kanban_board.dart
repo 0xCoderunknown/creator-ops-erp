@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../domain/app_enums.dart';
@@ -18,14 +18,15 @@ class LeadKanbanBoard extends StatelessWidget {
   Widget build(BuildContext context) {
     const statuses = LeadStatus.values;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: statuses.map((status) {
-        final leadsForStatus = leads.where((l) => l.status == status).toList();
-        final statusColor = AppTheme.getStatusColor(status.value);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = statuses.map((status) {
+          final leadsForStatus = leads
+              .where((l) => l.status == status)
+              .toList();
+          final statusColor = AppTheme.getStatusColor(status.value);
 
-        return Expanded(
-          child: DragTarget<Lead>(
+          final columnWidget = DragTarget<Lead>(
             onAcceptWithDetails: (details) {
               final lead = details.data;
               if (lead.status != status) {
@@ -69,9 +70,32 @@ class LeadKanbanBoard extends StatelessWidget {
                 ),
               );
             },
+          );
+
+          if (constraints.maxWidth >= 1000) {
+            return Expanded(child: columnWidget);
+          }
+          return SizedBox(width: 280, child: columnWidget);
+        }).toList();
+
+        if (constraints.maxWidth >= 1000) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: columns,
+          );
+        }
+
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(
+            height: constraints.maxHeight,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: columns,
+            ),
           ),
         );
-      }).toList(),
+      },
     );
   }
 

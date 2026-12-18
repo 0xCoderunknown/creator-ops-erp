@@ -161,169 +161,176 @@ class _ProposalEngineScreenState extends State<ProposalEngineScreen> {
       ),
       body: Form(
         key: _formKey,
-        child: Row(
-          children: [
-            Expanded(
-              flex: 3,
-              child: Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ProposalCampaignDetailsCard(
-                      selectedProposalType: _selectedProposalType,
-                      locationCityController: _locationCityCtrl,
-                      customObjectiveController: _customObjectiveCtrl,
-                      onProposalTypeChanged: (val) => setState(() {
-                        _selectedProposalType = val;
-                        if (_customObjectiveCtrl.text.trim().isEmpty) {
-                          _customObjectiveCtrl.text =
-                              ProposalTextBlueprintManager.getDefaultObjectiveText(
-                                widget.lead.businessName,
-                              );
-                        }
-                      }),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'SELECT CREATORS',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.grey,
-                            letterSpacing: 1,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= 950;
+            final leftColumn = Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ProposalCampaignDetailsCard(
+                    selectedProposalType: _selectedProposalType,
+                    locationCityController: _locationCityCtrl,
+                    customObjectiveController: _customObjectiveCtrl,
+                    onProposalTypeChanged: (val) => setState(() {
+                      _selectedProposalType = val;
+                      if (_customObjectiveCtrl.text.trim().isEmpty) {
+                        _customObjectiveCtrl.text =
+                            ProposalTextBlueprintManager.getDefaultObjectiveText(
+                              widget.lead.businessName,
+                            );
+                      }
+                    }),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'SELECT CREATORS',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Checkbox(
+                            value: _showAssignedOnly,
+                            activeColor: AppTheme.primaryPurple,
+                            onChanged: (val) => setState(
+                              () => _showAssignedOnly = val ?? false,
+                            ),
                           ),
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Checkbox(
-                              value: _showAssignedOnly,
-                              activeColor: AppTheme.primaryPurple,
-                              onChanged: (val) => setState(
-                                () => _showAssignedOnly = val ?? false,
-                              ),
+                          const Text(
+                            'Show Assigned Only',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.primaryDark,
                             ),
-                            const Text(
-                              'Show Assigned Only',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: AppTheme.primaryDark,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  if (isWide)
+                    Expanded(child: _buildCreatorList(filteredCreators))
+                  else
+                    SizedBox(
+                      height: 360,
+                      child: _buildCreatorList(filteredCreators),
                     ),
-                    const SizedBox(height: 8),
-                    Expanded(
-                      child: filteredCreators.isEmpty
-                          ? Center(
-                              child: Text(
-                                _showAssignedOnly
-                                    ? 'No creators selected yet.'
-                                    : 'No creators found.',
-                                style: TextStyle(
-                                  color: Colors.grey.shade400,
-                                  fontStyle: FontStyle.italic,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            )
-                          : ListView.separated(
-                              itemCount: filteredCreators.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(height: 12),
-                              itemBuilder: (context, index) {
-                                final creator = filteredCreators[index];
-                                final isSelected = _selectedCreatorIds.contains(
-                                  creator.id,
-                                );
-
-                                _ensureCreatorControllers(creator);
-
-                                return Card(
-                                  elevation: 0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    side: BorderSide(
-                                      color: isSelected
-                                          ? AppTheme.primaryPurple
-                                          : Colors.grey.shade200,
-                                      width: isSelected ? 1.5 : 1,
-                                    ),
-                                  ),
-                                  clipBehavior: Clip.antiAlias,
-                                  child: ProposalRowItem(
-                                    creator: creator,
-                                    isSelected: isSelected,
-                                    effectiveRate: creator.baseRate,
-                                    activeTasks: 0,
-                                    upcomingTasks: const [],
-                                    deliverableCounts:
-                                        _deliverableSelections[creator.id]!,
-                                    rateCtrl: _payoutControllers[creator.id]!,
-                                    usageRightsCtrl:
-                                        _usageRightsControllers[creator.id]!,
-                                    exclusivityCtrl:
-                                        _exclusivityControllers[creator.id]!,
-                                    onToggle: (val) => setState(() {
-                                      if (val == true) {
-                                        _selectedCreatorIds.add(creator.id);
-                                      } else {
-                                        _selectedCreatorIds.remove(creator.id);
-                                      }
-                                    }),
-                                    onDeliverableChanged: (type, delta) =>
-                                        setState(() {
-                                          final currentCount =
-                                              _deliverableSelections[creator
-                                                  .id]![type] ??
-                                              0;
-                                          _deliverableSelections[creator
-                                                  .id]![type] =
-                                              (currentCount + delta).clamp(
-                                                0,
-                                                99,
-                                              );
-                                        }),
-                                    onChanged: () => setState(() {}),
-                                  ),
-                                );
-                              },
-                            ),
-                    ),
-                  ],
-                ),
+                ],
               ),
-            ),
+            );
 
-            // RIGHT SIDEBAR COLUMN: Accounting Console Summaries
-            Expanded(
-              flex: 2,
-              child: ProposalCommercialsSidebar(
-                totalCreatorsCost: _calculateTotalCreatorsCost,
-                agencyFeeCtrl: _agencyFeeCtrl,
-                internalNotesCtrl: _internalNotesCtrl,
-                addOnsList: _addOnsList,
-                assignedCreators: assignedCreatorsData,
-                allCreators: rawCreators,
-                hasSelectedCreators: _selectedCreatorIds.isNotEmpty,
-                isProcessing: _isProcessing,
-                onSaveDraft: () =>
-                    _compileAndCommitProposalToLedger(exportPdf: false),
-                onExportPdf: () =>
-                    _compileAndCommitProposalToLedger(exportPdf: true),
-                onChanged: () => setState(() {}),
+            final sidebar = ProposalCommercialsSidebar(
+              totalCreatorsCost: _calculateTotalCreatorsCost,
+              agencyFeeCtrl: _agencyFeeCtrl,
+              internalNotesCtrl: _internalNotesCtrl,
+              addOnsList: _addOnsList,
+              assignedCreators: assignedCreatorsData,
+              allCreators: rawCreators,
+              hasSelectedCreators: _selectedCreatorIds.isNotEmpty,
+              isProcessing: _isProcessing,
+              onSaveDraft: () =>
+                  _compileAndCommitProposalToLedger(exportPdf: false),
+              onExportPdf: () =>
+                  _compileAndCommitProposalToLedger(exportPdf: true),
+              onChanged: () => setState(() {}),
+            );
+
+            if (isWide) {
+              return Row(
+                children: [
+                  Expanded(flex: 3, child: leftColumn),
+                  Expanded(flex: 2, child: sidebar),
+                ],
+              );
+            }
+
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  leftColumn,
+                  SizedBox(height: 520, child: sidebar),
+                ],
               ),
-            ),
-          ],
+            );
+          },
         ),
       ),
+    );
+  }
+
+  Widget _buildCreatorList(List<Creator> filteredCreators) {
+    if (filteredCreators.isEmpty) {
+      return Center(
+        child: Text(
+          _showAssignedOnly
+              ? 'No creators selected yet.'
+              : 'No creators found.',
+          style: TextStyle(
+            color: Colors.grey.shade400,
+            fontStyle: FontStyle.italic,
+            fontSize: 13,
+          ),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      itemCount: filteredCreators.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        final creator = filteredCreators[index];
+        final isSelected = _selectedCreatorIds.contains(creator.id);
+
+        _ensureCreatorControllers(creator);
+
+        return Card(
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(
+              color: isSelected ? AppTheme.primaryPurple : Colors.grey.shade200,
+              width: isSelected ? 1.5 : 1,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: ProposalRowItem(
+            creator: creator,
+            isSelected: isSelected,
+            effectiveRate: creator.baseRate,
+            activeTasks: 0,
+            upcomingTasks: const [],
+            deliverableCounts: _deliverableSelections[creator.id]!,
+            rateCtrl: _payoutControllers[creator.id]!,
+            usageRightsCtrl: _usageRightsControllers[creator.id]!,
+            exclusivityCtrl: _exclusivityControllers[creator.id]!,
+            onToggle: (val) => setState(() {
+              if (val == true) {
+                _selectedCreatorIds.add(creator.id);
+              } else {
+                _selectedCreatorIds.remove(creator.id);
+              }
+            }),
+            onDeliverableChanged: (type, delta) => setState(() {
+              final currentCount =
+                  _deliverableSelections[creator.id]![type] ?? 0;
+              _deliverableSelections[creator.id]![type] = (currentCount + delta)
+                  .clamp(0, 99);
+            }),
+            onChanged: () => setState(() {}),
+          ),
+        );
+      },
     );
   }
 

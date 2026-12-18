@@ -4,7 +4,7 @@ import 'dart:io';
 /// Checks repository Dart formatting, presentation file sizes, secrets, analysis, and tests.
 void main() async {
   stdout.writeln('======================================================');
-  stdout.writeln('🤖 DreamFluenzer ERP — AI Maintainer Invariant Gate');
+  stdout.writeln('🤖 CreatorOps ERP — AI Maintainer Invariant Gate');
   stdout.writeln('======================================================\n');
 
   int exitCode = 0;

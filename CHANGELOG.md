@@ -1,9 +1,28 @@
 # Changelog
 
-All notable changes to **DreamFluenzer ERP** are documented here in reverse chronological order.
+All notable changes to **CreatorOps ERP** are documented here in reverse chronological order.
 
 - **Format:** Based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Date Standard:** All human-facing dates in Indian numerical standard (`DD-MM-YYYY`).
+
+---
+
+## [0.9.0] - 18-12-2026
+
+### Added
+- **Project Editing & Payment Recording**: Added `EditProjectDialog` and `ProjectProvider.updateProjectWithAudit` to edit project budgets, deadlines, statuses, and client payments with Advance Safety Net validation and audit logging.
+- **Starter Firestore Rules & Indexes**: Added auth-gated `firestore.rules` (including `collectionGroup('campaigns')`) and `firestore.indexes.json` wired into `firebase.json`.
+
+### Changed
+- **FOSS Rebrand & Regional Config**: Renamed the project and package from `DreamFluenzer ERP` (`dreamfluenzer_erp`) to `CreatorOps ERP` (`creator_ops_erp`), renamed `Dream*` UI kit symbols to `App*` (`app_audit_log_dialog.dart`), scrubbed private project IDs from `firebase.json`, and made currency, locale, tax rate/label, and dial prefix configurable via `AgencyConfig`.
+- **Runtime Config & Auth-Gated Streams**: Wired `Firebase.initializeApp` directly to `AppConfig.firebaseOptions` with offline demo fallback, and gated Firestore provider streams behind `AppAuthProvider` via `syncAuth`.
+- **Completed Project Billing**: Kept `Completed` projects in the active stream until explicitly moved to `Archived` so unpaid completed invoices remain visible across Dashboard, Ledger, Invoices, and Client profiles.
+- **Dependencies & CI**: Set Dart SDK constraint to `^3.14.0` (`Flutter 3.50.3` in CI), upgraded core Firebase/Flutter dependencies, and removed the redundant `firebase_options.dart` CI copy step.
+
+### Fixed
+- **Barter & Zero-Payout Edge Cases**: Allowed `FroyoRules.canArchiveProject` to close `Posted Live` creators with `0` cash payout, and omitted zero-balance payouts from `RevenueEngine.calculateLedger` `pendingPayouts`.
+- **Creator & Wizard Data Integrity**: Preserved `busyFrom`/`busyTo`, milestone dates, and engagement metrics in `AddEditCreatorDialog`, allowed near-term away dates in `CreatorVacationSwitchTile`, showed real unavailability in `AssigncreatorDialog`, and validated Retainer/GST advances against full `effectiveBudget`.
+- **UI Guards & Responsiveness**: Added missing index guards in `ExpandableCreatorCard` and `CampaignInventoryBay`, decoupled logistics updates from advance validation errors, and added narrow-screen layouts across `ProposalEngineScreen`, `LeadKanbanBoard`, `ProjectTable`, and profile dialogs.
 
 ---
 

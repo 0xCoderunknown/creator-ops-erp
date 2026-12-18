@@ -1,7 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 class FirestoreService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseFirestore? _injectedDb;
+
+  FirestoreService({FirebaseFirestore? db}) : _injectedDb = db;
+
+  bool get isAvailable => _injectedDb != null || Firebase.apps.isNotEmpty;
+
+  FirebaseFirestore get _db => _injectedDb ?? FirebaseFirestore.instance;
 
   // ===========================================================================
   // 1. IDENTITY & ATOMIC TRANSACTION ENGINES

@@ -102,63 +102,64 @@ class CreatorProfileDialog extends StatelessWidget {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 20,
+                  horizontal: 20,
+                  vertical: 16,
                 ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF9FAFB),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.grey.shade200),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: _buildGridMetaTile(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final tiles = [
+                      _buildGridMetaTile(
                         Icons.phone_android_rounded,
                         'Phone Number',
                         creator.phoneNumber,
                       ),
-                    ),
-                    Container(
-                      width: 1,
-                      height: 32,
-                      color: Colors.grey.shade200,
-                    ),
-                    Expanded(
-                      child: _buildGridMetaTile(
+                      _buildGridMetaTile(
                         Icons.location_city_rounded,
                         'City',
                         creator.location.isEmpty ? 'N/A' : creator.location,
                       ),
-                    ),
-                    Container(
-                      width: 1,
-                      height: 32,
-                      color: Colors.grey.shade200,
-                    ),
-                    Expanded(
-                      child: _buildGridMetaTile(
+                      _buildGridMetaTile(
                         Icons.account_balance_wallet_rounded,
                         'UPI ID',
                         creator.upiId.isEmpty ? 'N/A' : creator.upiId,
                       ),
-                    ),
-                    Container(
-                      width: 1,
-                      height: 32,
-                      color: Colors.grey.shade200,
-                    ),
-                    Expanded(
-                      child: _buildGridMetaTile(
+                      _buildGridMetaTile(
                         Icons.local_offer_rounded,
                         'Primary Niche',
                         creator.type == CreatorType.influencer
                             ? '${creator.primaryCategory.value}${creator.secondaryNiche.isEmpty ? "" : " ➔ ${creator.secondaryNiche}"}'
                             : creator.primaryCategory.value,
                       ),
-                    ),
-                  ],
+                    ];
+                    if (constraints.maxWidth >= 650) {
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          for (var i = 0; i < tiles.length; i++) ...[
+                            Expanded(child: tiles[i]),
+                            if (i < tiles.length - 1)
+                              Container(
+                                width: 1,
+                                height: 32,
+                                color: Colors.grey.shade200,
+                              ),
+                          ],
+                        ],
+                      );
+                    }
+                    return Wrap(
+                      spacing: 16,
+                      runSpacing: 12,
+                      children: tiles
+                          .map((t) => SizedBox(width: 220, child: t))
+                          .toList(),
+                    );
+                  },
                 ),
               ),
               if (creator.notes.isNotEmpty) ...[
@@ -328,8 +329,8 @@ class CreatorProfileDialog extends StatelessWidget {
                 runSpacing: 4,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  DreamStatusChip(label: creator.type.value),
-                  DreamStatusChip(
+                  AppStatusChip(label: creator.type.value),
+                  AppStatusChip(
                     label: creator.status.value,
                     customColor: creator.status == CreatorStatus.active
                         ? Colors.green
@@ -338,7 +339,7 @@ class CreatorProfileDialog extends StatelessWidget {
                               : Colors.orange),
                   ),
                   if (isBusy)
-                    DreamStatusChip(
+                    AppStatusChip(
                       label:
                           'Away: ${AppFormatters.shortDate.format(creator.busyFrom!)} - ${AppFormatters.shortDate.format(creator.busyTo!)}',
                       customColor: Colors.red,
@@ -366,7 +367,7 @@ class CreatorProfileDialog extends StatelessWidget {
             );
             showDialog(
               context: context,
-              builder: (ctx) => DreamAuditLogDialog(
+              builder: (ctx) => AppAuditLogDialog(
                 title: creator.fullName,
                 fetchLogs: logsFuture,
               ),

@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../domain/app_enums.dart';
@@ -143,7 +143,7 @@ class _SharedClientSelectorState extends State<SharedClientSelector> {
         ),
         const SizedBox(height: 32),
         if (widget.isLinkingExisting)
-          DreamSectionBox(
+          AppSectionBox(
             title: 'Search Clients',
             child: SearchAnchor(
               searchController: _clientSearchController,
@@ -183,7 +183,7 @@ class _SharedClientSelectorState extends State<SharedClientSelector> {
         else
           Column(
             children: [
-              DreamSectionBox(
+              AppSectionBox(
                 title: 'BUSINESS IDENTITY',
                 child: Row(
                   children: [
@@ -214,7 +214,7 @@ class _SharedClientSelectorState extends State<SharedClientSelector> {
                 ),
               ),
               const SizedBox(height: 24),
-              DreamSectionBox(
+              AppSectionBox(
                 title: 'CONTACT DETAILS',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,7 +297,7 @@ class _SharedClientSelectorState extends State<SharedClientSelector> {
                 ),
               ),
               const SizedBox(height: 24),
-              DreamSectionBox(
+              AppSectionBox(
                 title: 'Location & Social Profiles',
                 child: Column(
                   children: [

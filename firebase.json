@@ -1,11 +1,15 @@
 {
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
   "flutter": {
     "platforms": {
       "dart": {
         "lib/firebase_options.dart": {
-          "projectId": "dreamfluenzer",
+          "projectId": "your-firebase-project-id",
           "configurations": {
-            "web": "1:758277264077:web:e84bb86d5e56b46d314f84"
+            "web": "1:000000000000:web:0000000000000000000000"
           }
         }
       }

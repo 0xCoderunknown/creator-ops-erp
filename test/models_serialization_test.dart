@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dreamfluenzer_erp/domain/app_enums.dart';
-import 'package:dreamfluenzer_erp/models/campaign_model.dart';
-import 'package:dreamfluenzer_erp/models/client_model.dart';
-import 'package:dreamfluenzer_erp/models/creator_model.dart';
-import 'package:dreamfluenzer_erp/models/lead_model.dart';
-import 'package:dreamfluenzer_erp/models/log_event_model.dart';
-import 'package:dreamfluenzer_erp/models/project_model.dart';
-import 'package:dreamfluenzer_erp/models/proposal_model.dart';
+import 'package:creator_ops_erp/domain/app_enums.dart';
+import 'package:creator_ops_erp/models/campaign_model.dart';
+import 'package:creator_ops_erp/models/client_model.dart';
+import 'package:creator_ops_erp/models/creator_model.dart';
+import 'package:creator_ops_erp/models/lead_model.dart';
+import 'package:creator_ops_erp/models/log_event_model.dart';
+import 'package:creator_ops_erp/models/project_model.dart';
+import 'package:creator_ops_erp/models/proposal_model.dart';
 
 import 'fixtures/mock_factory.dart';
 

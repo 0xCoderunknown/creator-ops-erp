@@ -12,10 +12,11 @@ import '../models/log_event_model.dart';
 import '../services/firestore_service.dart';
 
 class CreatorProvider extends ChangeNotifier {
-  final FirestoreService _service = FirestoreService();
+  final FirestoreService _service;
 
   List<Creator> _creators = [];
   StreamSubscription? _subscription;
+  bool _streamActive = false;
 
   // ─── STATE MANAGEMENT ───
   bool _isLoading = true;
@@ -27,11 +28,36 @@ class CreatorProvider extends ChangeNotifier {
 
   String? get error => _error;
 
-  CreatorProvider() {
+  CreatorProvider({FirestoreService? service, bool autoStart = true})
+    : _service = service ?? FirestoreService() {
+    if (autoStart) {
+      syncAuth(true);
+    }
+  }
+
+  void syncAuth(bool enabled) {
+    if (!enabled || !_service.isAvailable) {
+      if (_streamActive || _creators.isNotEmpty) {
+        _subscription?.cancel();
+        _subscription = null;
+        _streamActive = false;
+        _creators = [];
+        _isLoading = false;
+        _error = null;
+        notifyListeners();
+      } else if (_isLoading) {
+        _isLoading = false;
+        notifyListeners();
+      }
+      return;
+    }
+    if (_streamActive) return;
     _initCreatorStream();
   }
 
   void _initCreatorStream() {
+    _streamActive = true;
+    _isLoading = true;
     _subscription = _service
         .streamCollection(
           path: CloudPaths.creators,

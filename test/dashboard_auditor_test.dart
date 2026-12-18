@@ -1,6 +1,6 @@
-import 'package:dreamfluenzer_erp/domain/app_enums.dart';
-import 'package:dreamfluenzer_erp/engines/dashboard_auditor.dart';
-import 'package:dreamfluenzer_erp/providers/dashboard_provider.dart';
+import 'package:creator_ops_erp/domain/app_enums.dart';
+import 'package:creator_ops_erp/engines/dashboard_auditor.dart';
+import 'package:creator_ops_erp/providers/dashboard_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures/mock_factory.dart';

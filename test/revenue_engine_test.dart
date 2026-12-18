@@ -1,5 +1,5 @@
-import 'package:dreamfluenzer_erp/domain/app_enums.dart';
-import 'package:dreamfluenzer_erp/engines/revenue_engine.dart';
+import 'package:creator_ops_erp/domain/app_enums.dart';
+import 'package:creator_ops_erp/engines/revenue_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures/mock_factory.dart';
@@ -280,6 +280,40 @@ void main() {
         creators: [creator],
       );
       expect(ledger.projectedMargin, equals(50000.0));
+    });
+
+    test('Excludes zero-payout barter creators from pendingCreatorPayouts', () {
+      final project = MockFactory.dummyProject(
+        id: 'p-barter',
+        dealType: DealType.barter,
+        baseBudget: 0,
+        gmvBudget: 20000,
+        isGstExclusive: false,
+        advanceReceived: 0,
+      );
+      final campaign = MockFactory.dummyCampaign(
+        id: 'camp-barter',
+        projectId: 'p-barter',
+        expenses: 0,
+        assignedCreators: [
+          MockFactory.dummyAssignedCreator(
+            creatorId: 'cr1',
+            agreedPayout: 0,
+            advancePaid: 0,
+            pipelineStatus: PipelineStatus.postedLive,
+            isPaid: false,
+          ),
+        ],
+      );
+
+      final ledger = RevenueEngine.calculateLedger(
+        projects: [project],
+        campaigns: [campaign],
+        creators: [MockFactory.dummyCreator(id: 'cr1')],
+      );
+
+      expect(ledger.totalPayables, equals(0.0));
+      expect(ledger.pendingPayouts, isEmpty);
     });
   });
 }

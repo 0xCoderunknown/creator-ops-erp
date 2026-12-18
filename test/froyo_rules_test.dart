@@ -1,6 +1,6 @@
-import 'package:dreamfluenzer_erp/config/rule_messages.dart';
-import 'package:dreamfluenzer_erp/domain/app_enums.dart';
-import 'package:dreamfluenzer_erp/domain/froyo_rules.dart';
+import 'package:creator_ops_erp/config/rule_messages.dart';
+import 'package:creator_ops_erp/domain/app_enums.dart';
+import 'package:creator_ops_erp/domain/froyo_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures/mock_factory.dart';
@@ -139,6 +139,32 @@ void main() {
       expect(result.isValid, isTrue);
       expect(result.message, isEmpty);
     });
+
+    test(
+      'Passes when postedLive creator has zero cash payout (barter/PR deal)',
+      () {
+        final campaigns = [
+          MockFactory.dummyCampaign(
+            id: 'camp1',
+            projectId: 'p1',
+            assignedCreators: [
+              MockFactory.dummyAssignedCreator(
+                creatorName: 'Barter Creator',
+                agreedPayout: 0,
+                advancePaid: 0,
+                pipelineStatus: PipelineStatus.postedLive,
+                isPaid: false,
+              ),
+            ],
+          ),
+        ];
+
+        final result = FroyoRules.canArchiveProject(baseProject, campaigns);
+
+        expect(result.isValid, isTrue);
+        expect(result.message, isEmpty);
+      },
+    );
   });
 
   group('FroyoRules — validateAdvancePayment (Advance Safety Net)', () {
